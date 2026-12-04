@@ -1,39 +1,91 @@
-class Book:
-    def __init__(self, title, pages):
-        self.title = title
-        self.pages = pages
 
-    # Вызывается при print(book)
-    def __str__(self):
-        return f"{self.title} — {self.pages} страниц"
-
-    # Вызывается при len(book)
-    def __len__(self):
-        return self.pages
-
-    # Вызывается при book1 == book2
-    def __eq__(self, other):
-        return self.pages == other.pages
-
-    # Вызывается при book1 + book2
-    def __add__(self, other):
-        return Book(
-            self.title + " + " + other.title,
-            self.pages + other.pages
-        )
+import asyncio
+import time
 
 
-# Создаём книги
-book1 = Book("Harry Potter", 300)
-book2 = Book("Python", 200)
-book3 = Book("Another Book", 300)
+# 1. Асинхронный таймер
+async def timer(name, sec):
+    await asyncio.sleep(sec)
+    print(f"{name} готово")
 
-# Проверяем методы
-print(book1)
 
-print(len(book1))
+# 2. Последовательный запуск трёх таймеров
+async def sequential():
+    print("\n--- Задание 2: Последовательно ---")
 
-print(book1 == book3)
+    start = time.time()
 
-book4 = book1 + book2
-print(book4)
+    await timer("Таймер 1", 2)
+    await timer("Таймер 2", 3)
+    await timer("Таймер 3", 4)
+
+    print(f"Общее время: {time.time() - start:.2f} секунд")
+
+
+# 3. Параллельный (конкурентный) запуск через gather
+async def parallel():
+    print("\n--- Задание 3: asyncio.gather ---")
+
+    start = time.time()
+
+    await asyncio.gather(
+        timer("Таймер 1", 2),
+        timer("Таймер 2", 3),
+        timer("Таймер 3", 4)
+    )
+
+    print(f"Общее время: {time.time() - start:.2f} секунд")
+
+
+# 4. Использование time.sleep вместо asyncio.sleep
+async def blocking_timer(name, sec):
+    time.sleep(sec)
+    print(f"{name} готово")
+
+
+async def blocking():
+    print("\n--- Задание 4: time.sleep ---")
+
+    start = time.time()
+
+    await asyncio.gather(
+        blocking_timer("Таймер 1", 2),
+        blocking_timer("Таймер 2", 3),
+        blocking_timer("Таймер 3", 4)
+    )
+
+    print(f"Общее время: {time.time() - start:.2f} секунд")
+
+
+# 5. Бонус: кухня
+async def cook(name, sec):
+    await asyncio.sleep(sec)
+    print(f"{name} готово!")
+
+
+async def kitchen():
+    print("\n--- Задание 5: Кухня ---")
+
+    start = time.time()
+
+    await asyncio.gather(
+        cook("Суп", 5),
+        cook("Паста", 3),
+        cook("Салат", 1),
+        cook("Пицца", 4)
+    )
+
+    print(f"Время приготовления: {time.time() - start:.2f} секунд")
+
+
+# Главная функция
+async def main():
+    await sequential()
+    await parallel()
+    await blocking()
+    await kitchen()
+
+
+# Запуск программы
+if __name__ == "__main__":
+    asyncio.run(main())
